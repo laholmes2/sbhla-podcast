@@ -40,6 +40,22 @@ python3 build_porter_routh_feed.py
 Each `build_*.py` script's `FeedConfig(image=...)` must be an absolute,
 publicly-hosted URL (podcast apps won't resolve relative image paths).
 
+## Cutting session recordings into single sermons
+
+The Pastor's Conference files are hour-long session tapes. These steps turn them
+into one trimmed episode per speaker, keeping the host's introduction and
+dropping music, announcements and silence. Everything runs on this Mac.
+
+1. `python3 transcribe.py data/sermons.csv` downloads the tapes to `work/` and
+   makes timestamped transcripts (needs `ffmpeg` and `whisper-cli`).
+2. Read the transcripts and list the pieces of each sermon in a cuts file such
+   as `data/cuts_1963.csv`.
+3. `python3 cut_sermons.py data/cuts_1963.csv` builds the episodes in
+   `work/episodes/`. Add episode names to the end to rebuild only those.
+
+`work/` is not saved to GitHub. Tapes can overlap, fade in, or miss a few words
+where one ends and the next begins, so check every join.
+
 ## Adding more episodes to an existing show
 
 Add a row to that show's CSV with the same columns, then rerun its build
@@ -67,19 +83,12 @@ morning through Tuesday afternoon's closing session), sourced from:
 https://sbhla.org/digital-resources/pastors-conference-audio-recordings/pc-audio-1963/
 
 This collection is organized by conference *session* (e.g. "Monday Morning,
-Part 1"), not by individual sermon — each ~1 hour file can span multiple
-speakers, and sermons sometimes run across two files. Titles and
-descriptions were cross-referenced against SBHLA's printed 1963 conference
-program (linked in each episode's description) to attribute real speaker
-names and sermon titles to each file, including notable names like Vance
-Havner, W. A. Criswell, and Robert G. Lee. Segment boundaries within a file
-are *estimated* from the program's printed schedule (assuming each session
-started on time and ran continuously) — they are not verified by listening,
-so treat minute-level placement as approximate, especially where a sermon
-is noted as continuing into the next or previous file. Two sessions (Monday
-evening and Tuesday afternoon) ran noticeably longer than their printed
-schedule accounts for; the unaccounted-for time is called out in those
-episodes' descriptions rather than guessed at.
+Part 1"), not by individual sermon. Each file is up to about an hour long and
+can hold several speakers, and some sermons run across two files. Titles and
+descriptions list what is actually on each tape, with approximate times taken
+from a computer transcript (see "Cutting session recordings" above). They have
+not been checked by a full listen. Speaker names and sermon titles come from
+the host's introductions and SBHLA's printed 1963 program.
 
 To add other years (1954-1980 are all available from SBHLA), pull that
 year's page, extract the `script[type="application/json"]` playlist blob
